@@ -1,4 +1,4 @@
-name: Exemplo 2 - Artefatos
+name: Exemplo 2 - Artefatos (Corrigido)
 
 on:
   workflow_dispatch:
@@ -18,29 +18,35 @@ jobs:
       - name: Upload do artefato
         uses: actions/upload-artifact@v4
         with:
-          name: meu-relatorio       # Nome do artefato
-          path: relatorio.txt       # Arquivo a ser enviado
-          retention-days: 5         # Quanto tempo manter (padrão 90)
+          name: meu-relatorio
+          path: relatorio.txt
+          retention-days: 5
 
   baixar-e-usar:
     runs-on: ubuntu-latest
     needs: criar-arquivo
     steps:
-      - name: Download do artefato
+      - name: Download do artefato (com path explícito)
         uses: actions/download-artifact@v4
         with:
           name: meu-relatorio
-          path: ./artefatos
-          # Por padrão, baixa para uma pasta com o nome do artefato
-          
+          path: ./artefatos  # 👈 Define explicitamente onde baixar
+
+      - name: Listar arquivos baixados (para debug)
+        run: |
+          echo "=== Conteúdo do diretório atual ==="
+          ls -la
+          echo ""
+          echo "=== Conteúdo da pasta artefatos ==="
+          ls -la ./artefatos
+
       - name: Ler o conteúdo
         run: |
           echo "=== Conteúdo do arquivo baixado ==="
-          cat meu-relatorio/relatorio.txt
+          cat ./artefatos/relatorio.txt
           echo "==================================="
 
       - name: Processar o arquivo
         run: |
-          # Agora você pode processar o arquivo como quiser
-          LINHAS=$(wc -l < meu-relatorio/relatorio.txt)
+          LINHAS=$(wc -l < ./artefatos/relatorio.txt)
           echo "O arquivo tem $LINHAS linhas"
