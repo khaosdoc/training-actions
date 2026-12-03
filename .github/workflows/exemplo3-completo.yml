@@ -1,0 +1,73 @@
+name: Exemplo 3 - Completo
+
+on:
+  workflow_dispatch:
+
+# env no nível do workflow
+env:
+  PREFIXO_ARQUIVO: "projeto"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    # Outputs do job para passar para o próximo
+    outputs:
+      nome_arquivo: ${{ steps.relatorio.outputs.caminho-arquivo }}
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Mostrando os diferentes tipos de variáveis
+      - name: Mostrar todas as variáveis
+        run: |
+          echo "=== CONTEXTS ==="
+          echo "GitHub Actor: ${{ github.actor }}"
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo ""
+          echo "=== VARS (configuradas na UI) ==="
+          echo "Ambiente: ${{ vars.AMBIENTE }}"
+          echo "Versão Projeto: ${{ vars.VERSAO_PROJETO }}"
+          echo ""
+          echo "=== SECRETS (configurados na UI) ==="
+          echo "Nome Usuário: ${{ secrets.NOME_USUARIO }}"
+          echo ""
+          echo "=== ENV (definida no YAML) ==="
+          echo "Prefixo: $PREFIXO_ARQUIVO"
+
+      # Usando a Composite Action com inputs
+      - name: Gerar relatório via Composite Action
+        id: relatorio
+        uses: ./.github/actions/gerar-relatorio
+        with:
+          nome-projeto: "${{ env.PREFIXO_ARQUIVO }}-${{ vars.AMBIENTE }}"
+          versao: ${{ vars.VERSAO_PROJETO }}
+
+      # Upload do artefato
+      - name: Upload do relatório
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-final
+          path: ${{ steps.relatorio.outputs.caminho-arquivo }}
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Download do artefato
+        uses: actions/download-artifact@v4
+        with:
+          name: relatorio-final
+
+      - name: Simular deploy
+        run: |
+          echo "=== Simulando Deploy ==="
+          echo "Ambiente: ${{ vars.AMBIENTE }}"
+          echo "Deploy feito por: ${{ secrets.NOME_USUARIO }}"
+          echo ""
+          echo "=== Conteúdo do relatório baixado ==="
+          cat *.txt
+          echo ""
+          echo "=== Deploy concluído com sucesso! ==="

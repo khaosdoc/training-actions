@@ -1,0 +1,31 @@
+name: 'Gerar Relatório'
+description: 'Gera um arquivo de relatório com informações do projeto'
+
+inputs:
+  nome-projeto:
+    description: 'Nome do projeto'
+    required: true
+  versao:
+    description: 'Versão do projeto'
+    required: false
+    default: '0.0.1'
+
+outputs:
+  caminho-arquivo:
+    description: 'Caminho do arquivo gerado'
+    value: ${{ steps.criar.outputs.caminho }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Criar arquivo de relatório
+      id: criar
+      shell: bash
+      run: |
+        ARQUIVO="relatorio-${{ inputs.nome-projeto }}.txt"
+        echo "=== Relatório do Projeto ===" > $ARQUIVO
+        echo "Nome: ${{ inputs.nome-projeto }}" >> $ARQUIVO
+        echo "Versão: ${{ inputs.versao }}" >> $ARQUIVO
+        echo "Gerado em: $(date)" >> $ARQUIVO
+        echo "Arquivo criado: $ARQUIVO"
+        echo "caminho=$ARQUIVO" >> $GITHUB_OUTPUT
