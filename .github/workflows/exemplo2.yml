@@ -30,6 +30,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: meu-relatorio
+          path: ./artefatos
           # Por padrão, baixa para uma pasta com o nome do artefato
           
       - name: Ler o conteúdo
