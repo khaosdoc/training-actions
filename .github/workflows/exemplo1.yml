@@ -1,32 +1,35 @@
 name: Exemplo 1 - Básico
 
 on:
-  workflow_dispatch:
-    
+  workflow_dispatch: # Permite rodar manualmente pela UI
+
+# Variáveis de ambiente no nível do workflow
 env:
   SAUDACAO: "Olá"
 
 jobs:
   job-1:
     runs-on: ubuntu-latest
-
+    
+    # Variáveis de ambiente no nível do job
     env:
       MENSAGEM_JOB: "Mensagem do Job 1"
-
+    
+    # Declarando outputs que este job vai exportar
     outputs:
       hora_atual: ${{ steps.gerar_hora.outputs.hora }}
       autor_commit: ${{ steps.info.outputs.autor }}
-
+    
     steps:
       - name: Mostrar variáveis de ambiente (env)
         env:
-          VAR_LOCAL: "Sou do step"
+          VAR_LOCAL: "Sou do step" # env no nível do step
         run: |
           echo "Saudação (workflow): $SAUDACAO"
           echo "Mensagem (job): $MENSAGEM_JOB"
-          echo "Variável local (step): $VAR_LOCAL
+          echo "Variável local (step): $VAR_LOCAL"
 
-      - name: Mostrar contexts (dados do github)
+      - name: Mostrar contexts (dados do GitHub)
         id: info
         run: |
           echo "Autor do commit: ${{ github.actor }}"
@@ -55,5 +58,3 @@ jobs:
         run: |
           echo "Autor vindo do job-1: ${{ needs.job-1.outputs.autor_commit }}"
           echo "Hora vindo do job-1: ${{ needs.job-1.outputs.hora_atual }}"
-
-        
